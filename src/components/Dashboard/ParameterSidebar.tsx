@@ -1,7 +1,7 @@
 import React from 'react';
 import { RotateCcw, Power, Shield, Cpu, Zap, AlertTriangle } from 'lucide-react';
 import type { FodType, WptParams } from '../../types/wpt';
-import { DEFAULT_PARAMS, F0_KHZ } from '../../physics';
+import { F0_KHZ } from '../../physics';
 
 export interface ParameterSidebarProps {
   params: WptParams;
@@ -9,78 +9,12 @@ export interface ParameterSidebarProps {
   onReset: () => void;
 }
 
-interface LabPreset {
-  id: string;
-  label: string;
-  badge?: string;
-  params: WptParams;
-}
-
-const LAB_PRESETS: LabPreset[] = [
-  {
-    id: 'ref-matched',
-    label: 'Matched Resonant',
-    badge: 'REF',
-    params: { ...DEFAULT_PARAMS },
-  },
-  {
-    id: 'air-core',
-    label: 'Air-Core',
-    params: { ...DEFAULT_PARAMS, ferriteEnabled: false },
-  },
-  {
-    id: 'uncompensated',
-    label: 'Uncompensated',
-    params: { ...DEFAULT_PARAMS, resonantEnabled: false },
-  },
-  {
-    id: 'al-fod',
-    label: 'Al FOD Fault',
-    badge: 'FAULT',
-    params: { ...DEFAULT_PARAMS, fodType: 'aluminum' },
-  },
-  {
-    id: 'cu-fod',
-    label: 'Cu FOD Fault',
-    badge: 'FAULT',
-    params: { ...DEFAULT_PARAMS, fodType: 'copper' },
-  },
-  {
-    id: 'near-5v',
-    label: 'Near 5V Limit',
-    badge: '5V',
-    params: { ...DEFAULT_PARAMS, zMm: 27 },
-  },
-  {
-    id: 'unpowered',
-    label: 'Unpowered Control',
-    badge: 'CTRL',
-    params: { ...DEFAULT_PARAMS, powered: false },
-  },
-];
-
 const FOD_OPTIONS: { value: FodType; label: string }[] = [
   { value: 'none', label: 'None' },
   { value: 'acrylic', label: 'Acrylic 5mm' },
   { value: 'aluminum', label: 'Al 1mm' },
   { value: 'copper', label: 'Cu 1mm' },
 ];
-
-function isPresetActive(current: WptParams, preset: WptParams): boolean {
-  return (
-    current.zMm === preset.zMm &&
-    current.dxMm === preset.dxMm &&
-    current.thetaDeg === preset.thetaDeg &&
-    current.freqKHz === preset.freqKHz &&
-    current.vdcSupply === preset.vdcSupply &&
-    current.loadOhm === preset.loadOhm &&
-    current.ferriteEnabled === preset.ferriteEnabled &&
-    current.resonantEnabled === preset.resonantEnabled &&
-    current.fodType === preset.fodType &&
-    current.powered === preset.powered &&
-    current.openCircuit === preset.openCircuit
-  );
-}
 
 interface SliderControlProps {
   label: string;
@@ -255,47 +189,8 @@ export const ParameterSidebar: React.FC<ParameterSidebarProps> = ({
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-4 py-3.5 space-y-4">
-        {/* 7 Lab Presets */}
-      <section className="space-y-2">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Lab Presets
-        </div>
-        <div className="grid grid-cols-2 gap-1.5">
-          {LAB_PRESETS.map((preset) => {
-            const active = isPresetActive(params, preset.params);
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => onChange({ ...preset.params })}
-                className={`px-2 py-1.5 rounded-lg text-[11px] font-medium border text-left transition-colors flex items-center justify-between gap-1 ${
-                  active
-                    ? 'bg-cyan-500/20 text-cyan-200 border-cyan-500/50'
-                    : 'bg-slate-950/70 hover:bg-slate-800/80 text-slate-300 border-slate-800'
-                }`}
-              >
-                <span className="truncate">{preset.label}</span>
-                {preset.badge && (
-                  <span
-                    className={`text-[9px] font-mono px-1 py-0.2 rounded shrink-0 ${
-                      preset.badge === 'FAULT'
-                        ? 'bg-rose-500/20 text-rose-300'
-                        : preset.badge === '5V'
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {preset.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
       {/* Sliders */}
-      <section className="space-y-3 border-t border-slate-800 pt-3">
+      <section className="space-y-3">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
           3-Axis Alignment &amp; Drive
         </div>

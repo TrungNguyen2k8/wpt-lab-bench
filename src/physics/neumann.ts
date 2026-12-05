@@ -216,6 +216,8 @@ export function computeCoupling(
     0.999,
     Math.max(1e-6, mEffectiveUH / Math.sqrt(l1EffectiveUH * l2EffectiveUH))
   );
+  const lAidUH = l1EffectiveUH + l2EffectiveUH + 2 * mEffectiveUH;
+  const lOppUH = Math.max(1e-6, l1EffectiveUH + l2EffectiveUH - 2 * mEffectiveUH);
 
   return {
     mAirUH,
@@ -225,5 +227,7 @@ export function computeCoupling(
     kEffective,
     l1EffectiveUH,
     l2EffectiveUH,
+    lAidUH,
+    lOppUH,
   };
 }

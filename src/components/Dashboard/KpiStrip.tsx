@@ -73,7 +73,7 @@ export const KpiStrip: React.FC<KpiStripProps> = ({ circuit, thermal, params }) 
           <span className="text-xs font-mono text-slate-400">µH</span>
         </div>
 
-        <div className="border-t border-slate-800/80 pt-2 space-y-1.5">
+        <div className="border-t border-slate-800/80 pt-2 space-y-1">
           <div className="flex items-center justify-between gap-2 text-xs whitespace-nowrap">
             <span className="text-slate-400">
               <MathVar symbol="k" />
@@ -88,6 +88,22 @@ export const KpiStrip: React.FC<KpiStripProps> = ({ circuit, thermal, params }) 
             </span>
             <span className="font-mono text-slate-300 tabular-nums">
               {params.ferriteEnabled ? `×${coupling.ferriteFactor.toFixed(2)}` : '1.00 (Air)'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-xs whitespace-nowrap">
+            <span className="text-slate-400">
+              <MathVar symbol="L" sub="aid" />
+            </span>
+            <span className="font-mono text-slate-200 tabular-nums">
+              {coupling.lAidUH.toFixed(2)} µH
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-xs whitespace-nowrap">
+            <span className="text-slate-400">
+              <MathVar symbol="L" sub="opp" />
+            </span>
+            <span className="font-mono text-slate-300 tabular-nums">
+              {coupling.lOppUH.toFixed(2)} µH
             </span>
           </div>
         </div>

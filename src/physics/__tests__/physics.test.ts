@@ -23,7 +23,7 @@ import {
   solveElectroThermalSteadyState,
   stepEnvironment,
 } from '../index';
-import type { CircuitResult, WptParams } from '../../types/wpt';
+import type { CircuitResult, FodType, WptParams } from '../../types/wpt';
 
 function assertCircuitEnergyConservation(res: CircuitResult, label: string): void {
   expect(Number.isFinite(res.pInDC), `${label}: pInDC finite`).toBe(true);
@@ -401,5 +401,32 @@ describe('WPT Lab Bench Physics Engine', () => {
     assertCircuitEnergyConservation(eqEnv.circuit, 'electroThermalEnv');
     expect(eqEnv.circuit.coupling.kEffective).toBeGreaterThan(0);
     expect(eqEnv.circuit.coupling.kEffective).toBeLessThan(1);
+  });
+
+  it('computes series-aiding (lAidUH) and series-opposing (lOppUH) inductances accurately across air-core, ferrite ON, and FOD cases', () => {
+    const zValues = [2, 5, 10, 20, 40, 60];
+    const dxValues = [0, 10, 20, 35];
+    const thetaValues = [0, 15, 30, 45, 60];
+    const fodTypes: FodType[] = ['none', 'acrylic', 'aluminum', 'copper'];
+
+    for (const ferriteEnabled of [false, true]) {
+      for (const fodType of fodTypes) {
+        for (const zMm of zValues) {
+          for (const dxMm of dxValues) {
+            for (const thetaDeg of thetaValues) {
+              const c = computeCoupling(zMm, dxMm, thetaDeg, ferriteEnabled, fodType);
+              const expectedAid = c.l1EffectiveUH + c.l2EffectiveUH + 2 * c.mEffectiveUH;
+              const expectedOpp = c.l1EffectiveUH + c.l2EffectiveUH - 2 * c.mEffectiveUH;
+
+              expect(c.lAidUH).toBeCloseTo(expectedAid, 10);
+              expect(c.lOppUH).toBeCloseTo(expectedOpp, 10);
+              expect((c.lAidUH - c.lOppUH) / 4).toBeCloseTo(c.mEffectiveUH, 10);
+              expect(c.lOppUH).toBeGreaterThan(0);
+              expect(c.lAidUH).toBeGreaterThan(c.lOppUH);
+            }
+          }
+        }
+      }
+    }
   });
 });

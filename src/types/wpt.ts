@@ -33,6 +33,8 @@ export interface CouplingResult {
   kEffective: number;    // Effective k, strictly 0 < k < 1
   l1EffectiveUH: number; // Effective L1 (uH)
   l2EffectiveUH: number; // Effective L2 (uH)
+  lAidUH: number;        // Series-aiding inductance L1_eff + L2_eff + 2*M_eff (uH)
+  lOppUH: number;        // Series-opposing inductance L1_eff + L2_eff - 2*M_eff (uH)
 }
 
 export interface WaveformSample {
